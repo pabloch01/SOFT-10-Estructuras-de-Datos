@@ -28,6 +28,13 @@ public class MinHeap {
         return (2 * i) + 2;
     }
 
+    //Intercambia los valores de dos casillas del monticulo
+    private void intercambiar(int i, int j){
+        int temp = monticulo.get(i);
+        monticulo.set(i, monticulo.get(j));
+        monticulo.set(j, temp);
+    }
+
     public void insertar(int nodo){
         if (nodo < 0){
             System.out.println("El monticulo no puede almacenar datos negativos.\n");
@@ -40,13 +47,16 @@ public class MinHeap {
     }
 
     private void upHeapify(int i){
-        int padre = monticulo.get(getPadre(i));
-        int valorNodo = monticulo.get(i);
-        int temp;
-        while (padre > valorNodo){
-            temp = padre;
-            padre = monticulo.set(getPadre(i), i);
-            valorNodo = temp;
+        //Caso base: la cima (i = 0) no tiene padre, el nodo ya no puede subir mas.
+        //la condicion de parada se evalua sobre i y no sobre el indice del padre porque la division entera se trunca hacia cero;
+        if (i <= 0){
+            return;
+        }
+        int padre = getPadre(i);
+        //Si el nodo es menor que su padre, se intercambian y se repite el proceso desde la nueva posicion del nodo
+        if (monticulo.get(i) < monticulo.get(padre)){
+            intercambiar(i, padre);
+            upHeapify(padre);
         }
     }
 
