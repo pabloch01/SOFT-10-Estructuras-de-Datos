@@ -140,4 +140,36 @@ public class MinHeap {
             downHeapify(i);
         }
     }
+
+    //Representacion del monticulo por niveles del arbol, para visualizarlo en consola
+    public String mostrarPorNiveles(){
+        if (estaVacio()){
+            return "(monticulo vacio)";
+        }
+        StringBuilder sb = new StringBuilder();
+        int inicio = 0;
+        int cantidadNivel = 1;
+        int nivel = 0;
+        while (inicio < monticulo.size()){
+            int fin = Math.min(inicio + cantidadNivel, monticulo.size());
+            sb.append("Nivel ").append(nivel).append(": ");
+            for (int i = inicio; i < fin; i++){
+                sb.append(monticulo.get(i));
+                if (i < fin - 1){
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            inicio = fin;
+            cantidadNivel *= 2;
+            nivel++;
+        }
+        return sb.toString();
+    }
+
+    //Representacion del monticulo como arreglo
+    @Override
+    public String toString(){
+        return monticulo.toString();
+    }
 }
