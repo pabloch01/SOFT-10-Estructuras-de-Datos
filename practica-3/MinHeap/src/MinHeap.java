@@ -48,8 +48,7 @@ public class MinHeap {
 
     private void upHeapify(int i){
         //Caso base: la cima (i = 0) no tiene padre, el nodo ya no puede subir mas.
-        //Nota: en Java (0 - 1)/2 da 0 y no -1, porque la division entera trunca hacia cero;
-        //por eso la condicion de parada se evalua sobre i y no sobre el indice del padre.
+        //La condicion de parada se evalua sobre i y no sobre el indice del padre porque la division entera se trunca hacia cero;
         if (i <= 0){
             return;
         }
