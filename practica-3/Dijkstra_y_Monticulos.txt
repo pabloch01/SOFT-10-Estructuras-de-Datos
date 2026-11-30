@@ -1,0 +1,80 @@
+APLICACIÓN DE LOS MONTÍCULOS AL ALGORITMO DE DIJKSTRA
+Curso: SOFT-10 Estructuras de Datos - Tercera práctica
+Estudiante: Pablo Andrés Chinchilla Moya
+
+1. ¿Qué resuelve el algoritmo de Dijkstra?
+------------------------------------------
+El algoritmo de Dijkstra encuentra el camino más corto desde un vértice de origen
+hacia todos los demás vértices de un grafo con pesos no negativos en sus aristas.
+Mantiene, para cada vértice, la distancia más corta conocida hasta el momento
+(al inicio: 0 para el origen e "infinito" para los demás) y repite estos pasos:
+
+   a) Seleccionar el vértice NO visitado con la menor distancia conocida.
+   b) Marcarlo como visitado: su distancia ya es definitiva.
+   c) "Relajar" sus aristas: para cada vecino v, si distancia[u] + peso(u, v)
+      es menor que distancia[v], se actualiza distancia[v] con ese nuevo valor.
+
+El algoritmo termina cuando todos los vértices alcanzables fueron visitados.
+
+2. ¿Dónde entra el montículo?
+-----------------------------
+El paso (a) es el que se repite más veces: en cada iteración hay que encontrar
+el MÍNIMO entre las distancias pendientes. Esa es exactamente la operación para
+la que está diseñado un montículo mínimo (min-heap):
+
+   - peek() / pop(): la cima siempre contiene el elemento con la clave
+     más pequeña, así que obtener el siguiente vértice a procesar es inmediato
+     y retirarlo cuesta O(log n) gracias a downHeapify().
+   - insertar(): cuando la relajación encuentra una distancia mejor para un
+     vecino, se inserta el par (distancia, vértice) en el montículo, y
+     upHeapify() lo coloca en su lugar en O(log n).
+
+En el montículo, la CLAVE de cada nodo es la distancia tentativa y el valor
+asociado es el vértice. Por eso se le llama "cola de prioridad": el vértice
+con menor distancia es el que tiene mayor prioridad para ser procesado.
+
+3. ¿Por qué mejora el rendimiento?
+----------------------------------
+Sea V el número de vértices y E el número de aristas.
+
+   - Sin montículo (buscando el mínimo recorriendo un arreglo de distancias):
+     cada selección cuesta O(V) y se hace V veces, total O(V^2).
+   - Con montículo mínimo: cada extracción e inserción cuesta O(log V), y se
+     hacen como máximo O(V + E) operaciones, total O((V + E) log V).
+
+En grafos dispersos (pocas aristas por vértice, como redes de carreteras o
+redes de computadoras), E es mucho menor que V^2, por lo que el montículo hace
+al algoritmo considerablemente más rápido.
+
+4. Detalle práctico: entradas repetidas
+---------------------------------------
+Un vértice puede quedar varias veces dentro del montículo con distancias
+distintas (por ejemplo, primero con distancia 10 y luego con 7). Como el
+montículo permite claves duplicadas y siempre extrae primero la menor, la
+entrada con 7 sale antes. Cuando más adelante sale la entrada vieja (10), el
+algoritmo detecta que ese vértice ya fue visitado y simplemente la descarta.
+Esta técnica ("eliminación perezosa") evita tener que buscar y modificar un
+elemento en medio del montículo.
+
+5. Ejemplo breve
+----------------
+Grafo: A->B (4), A->C (1), C->B (2), B->D (1), C->D (5). Origen: A.
+
+   Montículo inicial: [(0, A)]
+   - Sale (0, A). Se insertan (4, B) y (1, C).      Montículo: [(1,C), (4,B)]
+   - Sale (1, C). B mejora a 1+2 = 3, D = 1+5 = 6.  Se insertan (3,B) y (6,D).
+   - Sale (3, B). D mejora a 3+1 = 4.               Se inserta (4,D).
+   - Sale (4, B): B ya fue visitado, se descarta.
+   - Sale (4, D). Sale (6, D): ya visitado, se descarta.
+
+   Distancias finales desde A: A=0, C=1, B=3, D=4.
+
+6. Conclusión
+-------------
+El montículo mínimo es la estructura que hace eficiente al algoritmo de
+Dijkstra, porque convierte la búsqueda repetida del vértice más cercano en una
+operación de costo logarítmico. Las mismas operaciones implementadas en esta
+práctica (insertar con upHeapify y pop con downHeapify) son las que
+utiliza el algoritmo en cada iteración. Por esto Dijkstra se usa en la práctica
+en sistemas de navegación y en protocolos de enrutamiento de redes como OSPF,
+donde los routers calculan las rutas más cortas hacia los demás nodos de la red.
