@@ -102,7 +102,7 @@ public class MinHeap {
 
     public int peek(){
         if (estaVacio()){
-            System.out.println("El monticulo no puede almacenar datos negativos.\n");
+            System.out.println("El monticulo está vacio.\n");
             return -1;
         }
         return monticulo.getFirst();
