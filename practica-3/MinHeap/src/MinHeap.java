@@ -108,12 +108,36 @@ public class MinHeap {
         return monticulo.getFirst();
     }
 
+    //Recorre el arreglo de inicio a fin y retorna true solo si no encontro ningun negativo
+    private boolean sinNegativos(int[] arreglo){
+        for (int i = 0; i < arreglo.length; i++){
+            if (arreglo[i] < 0){
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void heapify(int[] arreglo){
         //Verificar que el parametro arreglo no contenga numeros negativos (for loop, recorre el arreglo de inicio a fin y retorna true solo si no encontro ningun negativo)
+        if (arreglo == null || !sinNegativos(arreglo)){
+            System.out.println("El arreglo no puede contener datos negativos. El monticulo no fue modificado.\n");
+            return;
+        }
         //Vaciar lo que actualmente haya en el atributo monticulo
+        monticulo.clear();
         //Ordenar el arreglo recibido para que cumpla con el principio de ordenamiento
         //Copiar los contenidos del arreglo ya ordenado en el atributo monticulo
+        //(los datos se copian primero y se ordenan en el paso siguiente, porque downHeapify() trabaja directamente sobre el atributo monticulo)
+        for (int valor : arreglo){
+            monticulo.add(valor);
+        }
 
         //Se toma el ultimo nodo padre, y aplicarle downHeapify desde esa casilla hasta 0
+        //(las casillas posteriores al ultimo padre son hojas, que ya cumplen el principio de ordenamiento por si solas)
+        int ultimoPadre = getPadre(monticulo.size() - 1);
+        for (int i = ultimoPadre; i >= 0; i--){
+            downHeapify(i);
+        }
     }
 }
